@@ -26,4 +26,8 @@ public class ComponentReport {
      * Fields list
      */
     private List<FieldReport> fields;
+    /**
+     * One of refs
+     */
+    private List<String> oneOfRefs;
 }

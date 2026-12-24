@@ -1,12 +1,14 @@
 <#if openApi.components?has_content>
 == Components
 <#list openApi.components as component>
+
 === ${(component.name)!"Component"}
 <#if component.fields?has_content>
 :table-caption: Table
 <#if component.description??>.${component.description}<#else>.Component ${(component.name)!""}</#if>
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 <#list component.fields as field>
 |*${(field.fieldName)!"-"}*<#if field.required>*</#if>
@@ -15,6 +17,15 @@ a|<#assign schema = field.schema>
 <#include "schema-template.adoc">
 </#list>
 |===
+</#if>
+<#if component.oneOfRefs?has_content>
+
+*Subtypes (One of):*
+
+<#list component.oneOfRefs as oneOfRef>
+* <<${oneOfRef}>>
+</#list>
+
 </#if>
 </#list>
 </#if>

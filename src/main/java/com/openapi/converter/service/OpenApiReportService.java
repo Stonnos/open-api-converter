@@ -128,11 +128,13 @@ public class OpenApiReportService {
     @SuppressWarnings("unchecked")
     private ComponentReport buildComponentReport(String name, Schema schema, Map<String, Schema> schemas) {
         List<FieldReport> fields = buildFieldReports(schema, schemas);
+        List<String> oneOfRefs = buildComponentOneOfRefs(name, schema, schemas);
         log.info("[{}] fields has been built for component [{}]", fields.size(), name);
         return ComponentReport.builder()
                 .name(name)
                 .description(schema.getDescription())
                 .fields(fields)
+                .oneOfRefs(oneOfRefs)
                 .build();
     }
 
@@ -437,11 +439,25 @@ public class OpenApiReportService {
                 });
     }
 
+    private List<String> buildComponentOneOfRefs(String componentName, Schema schema, Map<String, Schema> allSchemas) {
+        if (!CollectionUtils.isEmpty(schema.getOneOf())) {
+            return buildOneOfRefs(schema);
+        }
+        return allSchemas.entrySet()
+                .stream()
+                .filter(e -> !CollectionUtils.isEmpty(e.getValue().getAllOf()))
+                .filter(e -> componentName.equals(getBodyRef(e.getValue().getAllOf().getFirst())))
+                .map(Map.Entry::getKey)
+                .sorted()
+                .collect(Collectors.toList());
+    }
+
     private List<String> buildOneOfRefs(Schema schema) {
         if (CollectionUtils.isEmpty(schema.getOneOf())) {
             return Collections.emptyList();
         }
-        return schema.getOneOf().stream()
+        return schema.getOneOf()
+                .stream()
                 .map(this::getBodyRef)
                 .collect(Collectors.toList());
     }
