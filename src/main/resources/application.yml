@@ -2,5 +2,10 @@ app:
   apiMethodsTitle: API methods
   templateLocation: classpath:templates/template.adoc
   validationRulesLocation: validation-rules.json
+
+springdoc:
+  api-docs:
+    version: OPENAPI_3_0
+
 server:
   port: 8094
